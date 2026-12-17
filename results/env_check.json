@@ -1,0 +1,35 @@
+{
+ "env": "Taxi-v4",
+ "states": 500,
+ "actions": 6,
+ "rewards": [
+  -10,
+  -1,
+  20
+ ],
+ "map": "+---------+\n|R: | : :G|\n| : | : : |\n| : : : : |\n| | : | : |\n|Y| : |B: |\n+---------+",
+ "stations": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   3
+  ]
+ ],
+ "max_steps": 200,
+ "random_agent": {
+  "avg_reward": -780.3,
+  "avg_steps": 199.56,
+  "success_rate": 0.01
+ }
+}
