@@ -1,0 +1,226 @@
+{
+ "states": 720,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "astar": {
+  "avg_steps": 14.61,
+  "success_rate": 1.0,
+  "avg_nodes_expanded": 32.4
+ },
+ "rl": {
+  "Q-learning@5000": {
+   "summary": {
+    "avg_steps": 17.85,
+    "success_rate": 0.982,
+    "train_sec": 3.5341081799999756,
+    "episodes_to_positive": 2338.2,
+    "optimal_seeds": 0
+   },
+   "per_seed": [
+    {
+     "seed": 0,
+     "episodes_to_positive": 2429,
+     "train_sec": 3.449126099999944,
+     "avg_reward": 4.4,
+     "avg_steps": 16.39,
+     "success_rate": 0.99
+    },
+    {
+     "seed": 1,
+     "episodes_to_positive": 2429,
+     "train_sec": 3.6345049000000245,
+     "avg_reward": 2.36,
+     "avg_steps": 18.22,
+     "success_rate": 0.98
+    },
+    {
+     "seed": 2,
+     "episodes_to_positive": 2373,
+     "train_sec": 3.6025308000000678,
+     "avg_reward": 0.33,
+     "avg_steps": 20.04,
+     "success_rate": 0.97
+    },
+    {
+     "seed": 3,
+     "episodes_to_positive": 2264,
+     "train_sec": 3.4930901000000176,
+     "avg_reward": 4.4,
+     "avg_steps": 16.39,
+     "success_rate": 0.99
+    },
+    {
+     "seed": 4,
+     "episodes_to_positive": 2196,
+     "train_sec": 3.4912889999998242,
+     "avg_reward": 2.37,
+     "avg_steps": 18.21,
+     "success_rate": 0.98
+    }
+   ]
+  },
+  "Q-learning@10000": {
+   "summary": {
+    "avg_steps": 14.61,
+    "success_rate": 1.0,
+    "train_sec": 5.097019219999993,
+    "episodes_to_positive": 2338.2,
+    "optimal_seeds": 5
+   },
+   "per_seed": [
+    {
+     "seed": 0,
+     "episodes_to_positive": 2429,
+     "train_sec": 5.078751000000011,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 1,
+     "episodes_to_positive": 2429,
+     "train_sec": 5.029958899999883,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 2,
+     "episodes_to_positive": 2373,
+     "train_sec": 5.064598599999954,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 3,
+     "episodes_to_positive": 2264,
+     "train_sec": 5.058250300000054,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 4,
+     "episodes_to_positive": 2196,
+     "train_sec": 5.253537300000062,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    }
+   ]
+  },
+  "SARSA@5000": {
+   "summary": {
+    "avg_steps": 27.302,
+    "success_rate": 0.93,
+    "train_sec": 2.829775619999964,
+    "episodes_to_positive": 3306.8,
+    "optimal_seeds": 0
+   },
+   "per_seed": [
+    {
+     "seed": 0,
+     "episodes_to_positive": 3543,
+     "train_sec": 2.8419860999999855,
+     "avg_reward": -9.74,
+     "avg_steps": 29.06,
+     "success_rate": 0.92
+    },
+    {
+     "seed": 1,
+     "episodes_to_positive": 3842,
+     "train_sec": 2.8287955999999213,
+     "avg_reward": -9.75,
+     "avg_steps": 29.07,
+     "success_rate": 0.92
+    },
+    {
+     "seed": 2,
+     "episodes_to_positive": 2242,
+     "train_sec": 2.808441299999913,
+     "avg_reward": -3.7,
+     "avg_steps": 23.65,
+     "success_rate": 0.95
+    },
+    {
+     "seed": 3,
+     "episodes_to_positive": 3025,
+     "train_sec": 2.8001045999999405,
+     "avg_reward": -7.83,
+     "avg_steps": 27.36,
+     "success_rate": 0.93
+    },
+    {
+     "seed": 4,
+     "episodes_to_positive": 3882,
+     "train_sec": 2.8695505000000594,
+     "avg_reward": -25.84,
+     "avg_steps": 27.37,
+     "success_rate": 0.93
+    }
+   ]
+  },
+  "SARSA@10000": {
+   "summary": {
+    "avg_steps": 14.99,
+    "success_rate": 0.998,
+    "train_sec": 4.077364680000073,
+    "episodes_to_positive": 3306.8,
+    "optimal_seeds": 1
+   },
+   "per_seed": [
+    {
+     "seed": 0,
+     "episodes_to_positive": 3543,
+     "train_sec": 4.046782500000063,
+     "avg_reward": 6.39,
+     "avg_steps": 14.61,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 1,
+     "episodes_to_positive": 3842,
+     "train_sec": 4.039855400000079,
+     "avg_reward": 4.4,
+     "avg_steps": 16.39,
+     "success_rate": 0.99
+    },
+    {
+     "seed": 2,
+     "episodes_to_positive": 2242,
+     "train_sec": 4.187278200000037,
+     "avg_reward": 6.37,
+     "avg_steps": 14.63,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 3,
+     "episodes_to_positive": 3025,
+     "train_sec": 4.033951500000057,
+     "avg_reward": 6.31,
+     "avg_steps": 14.69,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 4,
+     "episodes_to_positive": 3882,
+     "train_sec": 4.078955800000131,
+     "avg_reward": 6.37,
+     "avg_steps": 14.63,
+     "success_rate": 1.0
+    }
+   ]
+  }
+ },
+ "compare_5x5": {
+  "Q-learning": 1254.4,
+  "SARSA": 1571.6,
+  "astar_steps": 13.06
+ }
+}
