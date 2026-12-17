@@ -1,0 +1,149 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Demo 6x6: бүх арга (random → Q → SARSA → A*)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "all"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: бүх арга, удаан (fps 2)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "all",
+                "--fps",
+                "2"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: Q-learning (3 episode)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "q",
+                "-n",
+                "3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: A* (3 episode)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "astar",
+                "-n",
+                "3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: бороотой хот (A* vs Q-learning)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "rainy"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: бороотой, удаан (fps 2)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "rainy",
+                "--fps",
+                "2"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Demo 6x6: текстээр (цонхгүй)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "args": [
+                "all",
+                "--text",
+                "--fps",
+                "3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "name": "Demo: 10x10 хот (6x6-ийн мэдлэгтэй, сургалтгүй)",
+            "args": [
+                "10x10"
+            ]
+        },
+        {
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo/demo.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "name": "Demo: 20x20 хот (6x6-ийн мэдлэгтэй, сургалтгүй)",
+            "args": [
+                "20x20",
+                "--fps",
+                "6"
+            ]
+        },
+        {
+            "name": "Сургах: 6x6 агентууд (demo-д)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train_6x6.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Сургах: Q-learning (5x5)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/q_learning.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Харьцуулах: evaluate.py (5 seed)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/evaluate.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "debugpy",
+            "request": "launch",
+            "name": "Туршилт: transfer.py (10x10, 20x20)",
+            "program": "${workspaceFolder}/transfer.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
