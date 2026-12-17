@@ -1,0 +1,98 @@
+{
+ "6x6": {
+  "states": 720,
+  "max_steps": 200,
+  "A*": {
+   "success_rate": 1.0,
+   "pickup_rate": 1.0,
+   "avg_reward": 6.39,
+   "avg_steps_when_success": 14.61
+  },
+  "Q-learning": {
+   "success_rate": 1.0,
+   "pickup_rate": 1.0,
+   "avg_reward": 6.39,
+   "avg_steps_when_success": 14.61
+  },
+  "SARSA": {
+   "success_rate": 1.0,
+   "pickup_rate": 1.0,
+   "avg_reward": 6.39,
+   "avg_steps_when_success": 14.61
+  },
+  "Санамсаргүй": {
+   "success_rate": 0.06,
+   "pickup_rate": 0.34,
+   "avg_reward": -775.04,
+   "avg_steps_when_success": 149.5
+  }
+ },
+ "10x10": {
+  "states": 2000,
+  "max_steps": 300,
+  "A*": {
+   "success_rate": 1.0,
+   "pickup_rate": 1.0,
+   "avg_reward": -3.97,
+   "avg_steps_when_success": 24.97
+  },
+  "Q-learning": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.18,
+   "avg_reward": -2410.59,
+   "avg_steps_when_success": null
+  },
+  "SARSA": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.18,
+   "avg_reward": -2723.52,
+   "avg_steps_when_success": null
+  },
+  "Санамсаргүй": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.17,
+   "avg_reward": -1189.02,
+   "avg_steps_when_success": null
+  }
+ },
+ "20x20": {
+  "states": 8000,
+  "max_steps": 600,
+  "A*": {
+   "success_rate": 1.0,
+   "pickup_rate": 1.0,
+   "avg_reward": -26.36,
+   "avg_steps_when_success": 47.36
+  },
+  "Q-learning": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.0,
+   "avg_reward": -5354.34,
+   "avg_steps_when_success": null
+  },
+  "SARSA": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.0,
+   "avg_reward": -5093.25,
+   "avg_steps_when_success": null
+  },
+  "Санамсаргүй": {
+   "success_rate": 0.0,
+   "pickup_rate": 0.1,
+   "avg_reward": -2385.87,
+   "avg_steps_when_success": null
+  }
+ },
+ "retrain_10x10": {
+  "10000": {
+   "avg_reward": -50.15,
+   "avg_steps": 67.79,
+   "success_rate": 0.84
+  },
+  "20000": {
+   "avg_reward": -3.99,
+   "avg_steps": 24.99,
+   "success_rate": 1.0
+  }
+ }
+}
