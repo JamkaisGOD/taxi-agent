@@ -1,0 +1,11 @@
+{
+ "test": {
+  "avg_reward": 7.94,
+  "avg_steps": 13.06,
+  "success_rate": 1.0
+ },
+ "avg_nodes_expanded": 25.24,
+ "max_nodes_expanded": 40,
+ "avg_time_ms": 0.08655899999212124,
+ "training_episodes": 0
+}
