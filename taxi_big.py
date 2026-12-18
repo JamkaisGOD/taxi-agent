@@ -88,6 +88,36 @@ class BigTaxiEnv(TaxiEnv):
         mask[5] = pass_loc == 4 and (row, col) in self.locs
         return mask
 
+    # ---- step/reset: зорчигч авах, буулгах үйл явдлыг тэмдэглэж demo-д тод харуулна
+    def reset(self, *, seed=None, options=None):
+        mode, self.render_mode = self.render_mode, None   # render-ийг үйл явдлаа тэмдэглэсний дараа хийнэ
+        out = super().reset(seed=seed, options=options)
+        self.render_mode = mode
+        self._trail, self._event, self._event_left, self._delivered = [], None, 0, False
+        if mode == "human":
+            self.render()
+        return out
+
+    def step(self, a):
+        prev_pass = self.decode(self.s)[2]
+        mode, self.render_mode = self.render_mode, None
+        out = super().step(a)
+        self.render_mode = mode
+        s, r, term, trunc, info = out
+        row, col, new_pass, _ = self.decode(s)
+        if not hasattr(self, "_trail"):
+            self._trail, self._event, self._event_left, self._delivered = [], None, 0, False
+        self._trail.append((row, col, new_pass == 4))
+        if prev_pass < 4 and new_pass == 4:
+            self._event, self._event_left = "pickup", 4
+        elif term:
+            self._event, self._event_left, self._delivered = "dropoff", 6, True
+        elif r == -10:
+            self._event, self._event_left = "bad", 2
+        if mode == "human":
+            self.render()
+        return out
+
     def render(self):
         if self.render_mode == "ansi":
             return self._render_text()
@@ -96,8 +126,9 @@ class BigTaxiEnv(TaxiEnv):
     def _render_big(self, mode):
         """Gymnasium Taxi-ийн пиксел зургуудаар дурын хэмжээтэй хотыг зурна.
 
-        Цонхны дээд хэсэгт overlay_text (жишээ нь аль агент явж байгаа) ба overlay_sub-г харуулна.
-        Том хот (10x10, 20x20) дэлгэцэнд багтахаар жижигрүүлж зурна.
+        Дээд мөр: аль агент явж байгаа (overlay_text, overlay_sub) ба одоогийн шат.
+        Хот дээр: зорчигчийг шар цагиргаар, очих газрыг улаан хүрээ ба тугаар, явсан замыг цэгээр харуулна.
+        Зорчигч суух, буулгах үед том бичгээр мэдэгдэнэ. Доод мөрөнд тайлбар.
         """
         import os
         import pygame
@@ -107,10 +138,11 @@ class BigTaxiEnv(TaxiEnv):
         ox, oy = 48, 48  # фон зураг дээрх сүлжээний эхлэл
         bg_w, bg_h = ox * 2 + self.n_cols * cw, oy * 2 + self.n_rows * ch
         size = (bg_w, bg_h + 80)
-        scale = min(1.0, 1100 / size[0], 800 / size[1])
+        scale = min(1.5, 1150 / size[0], 820 / size[1])  # жижиг хотыг 1.5 дахин томсгоно
         view = (int(size[0] * scale), int(size[1] * scale))
-        bar_h = 64
+        top_h, bottom_h = 70, 44
         img_dir = os.path.join(os.path.dirname(gt.__file__), "img", "taxi")
+        BLUE, GREEN, GOLD, RED, ORANGE = (90, 150, 235), (90, 190, 90), (244, 197, 66), (224, 80, 70), (255, 165, 0)
 
         def load(name):
             return pygame.image.load(os.path.join(img_dir, f"{name}.png"))
@@ -119,11 +151,14 @@ class BigTaxiEnv(TaxiEnv):
             pygame.display.init()
             pygame.font.init()
             pygame.display.set_caption(f"Taxi {self.n_rows}x{self.n_cols}")
-            win_size = (max(view[0], 640), view[1] + bar_h)
+            win_size = (max(view[0], 760), view[1] + top_h + bottom_h)
             self.window = pygame.display.set_mode(win_size) if mode == "human" else pygame.Surface(win_size)
             self._canvas = pygame.Surface(size)
-            self._font = pygame.font.SysFont("consolas", 24, bold=True)
+            self._font = pygame.font.SysFont("consolas", 26, bold=True)
             self._font_small = pygame.font.SysFont("consolas", 17)
+            self._font_label = pygame.font.SysFont("consolas", 15, bold=True)
+            self._font_big = pygame.font.SysFont("consolas", 44, bold=True)
+            self._frame = 0
             self.clock = pygame.time.Clock()
             src = load("background")
             dark = (56, 58, 70)
@@ -148,44 +183,122 @@ class BigTaxiEnv(TaxiEnv):
                                    load("taxi_h_full"), pygame.transform.flip(load("taxi_h_full"), True, False)]
             self.passenger_img, self.destination_img, self.house_img = load("passenger"), load(
                 "marker_destination"), load("house")
+        self._frame += 1
+        pulse = self._frame % 2
 
         def loc(rc):
             return ox + rc[1] * cw, 80 + oy + rc[0] * ch
 
+        def center(rc):
+            x, y = loc(rc)
+            return x + cw // 2, y + ch // 2
+
+        def label(text, color, x, y):
+            t = self._font_label.render(text, True, (255, 255, 255))
+            box = pygame.Rect(0, 0, t.get_width() + 10, t.get_height() + 4)
+            box.midbottom = (x, y)
+            pygame.draw.rect(cv, color, box, border_radius=4)
+            cv.blit(t, (box.x + 5, box.y + 2))
+
+        row, col, pass_idx, dest_idx = self.decode(self.s)
+        trail = getattr(self, "_trail", [])
         cv = self._canvas
         cv.fill(gt.CANVAS_COLOR)
         cv.blit(self._bg, (0, 80))
         g_row, g_col = self.locs[1]
         cv.blit(self.house_img, (ox + g_col * cw + 3, 36))
-        row, col, pass_idx, dest_idx = self.decode(self.s)
-        cv.blit(self.destination_img, loc(self.locs[dest_idx]))
+
+        # явсан зам: цэнхэр = зорчигч руу явах үед, ногоон = зорчигчтой явах үед
+        for r_, c_, carry in trail[-80:]:
+            pygame.draw.circle(cv, GREEN if carry else BLUE, center((r_, c_)), 6)
+
+        # очих газар: улаан хүрээ, туг, бичиг
+        dx_, dy_ = loc(self.locs[dest_idx])
+        pygame.draw.rect(cv, RED, (dx_ + 2, dy_ + 2, cw - 4, ch - 4), 6 if pulse else 4, border_radius=4)
+        pole_x = dx_ + cw - 14
+        pygame.draw.line(cv, (60, 60, 60), (pole_x, dy_ + ch - 6), (pole_x, dy_ - 18), 3)
+        pygame.draw.polygon(cv, RED, [(pole_x, dy_ - 18), (pole_x - 22, dy_ - 11), (pole_x, dy_ - 4)])
+        if not getattr(self, "_delivered", False):
+            label("ОЧИХ ГАЗАР", RED, dx_ + cw // 2, dy_ - 20)
+
+        # зорчигч хүлээж байвал: шар цагираг, бичиг
         if pass_idx < 4:
-            x, y = loc(self.locs[pass_idx])
-            cv.blit(self.passenger_img, (x + gt.PASSENGER_OFFSET[0], y + gt.PASSENGER_OFFSET[1]))
+            px, py = loc(self.locs[pass_idx])
+            cv.blit(self.passenger_img, (px + gt.PASSENGER_OFFSET[0], py + gt.PASSENGER_OFFSET[1]))
+            if getattr(self, "_delivered", False):  # зорчигч очих газартаа буусан
+                label("ХҮРГЭГДСЭН", GOLD, px + cw // 2, py - 4)
+            else:
+                pygame.draw.circle(cv, ORANGE, center(self.locs[pass_idx]), 30 + 4 * pulse, 4)
+                label("ЗОРЧИГЧ", ORANGE, px + cw // 2, py - 4)
+
         if self.lastaction in (0, 1, 2, 3):
             self.taxi_orientation = self.lastaction
         img = (self.taxi_full_imgs if pass_idx == 4 else self.taxi_imgs)[self.taxi_orientation]
         dx, dy = gt.TAXI_V_OFFSET if self.taxi_orientation < 2 else gt.TAXI_H_OFFSET
         x, y = loc((row, col))
         cv.blit(img, (x + dx, y + dy))
+        if pass_idx == 4:  # зорчигч таксинд: таксины дээр жижиг хүн, бичиг
+            cv.blit(self.passenger_img, (x + cw // 2 - 8, y - 22))
+            label("ЗОРЧИГЧТОЙ", GREEN, x + cw // 2, y - 22)
 
-        # дээд мөр: аль агент явж байгаа, алхам, шагнал
-        self.window.fill((43, 42, 41))
+        # ---- цонх: дээд мөр, томсгосон хот, доод тайлбар
+        win = self.window
+        W = win.get_width()
+        win.fill((43, 42, 41))
         title = getattr(self, "overlay_text", "") or f"Taxi {self.n_rows}x{self.n_cols}"
         color = getattr(self, "overlay_color", (108, 192, 74))
-        pygame.draw.rect(self.window, color, (0, 0, 10, bar_h))
-        self.window.blit(self._font.render(title, True, color), (22, 6))
+        pygame.draw.rect(win, color, (0, 0, 10, top_h))
+        win.blit(self._font.render(title, True, color), (22, 6))
         sub = getattr(self, "overlay_sub", "")
         if sub:
-            self.window.blit(self._font_small.render(sub, True, (230, 228, 222)), (22, 36))
-        frame = pygame.transform.smoothscale(cv, view) if scale < 1 else cv
-        self.window.blit(frame, ((self.window.get_width() - view[0]) // 2, bar_h))
+            win.blit(self._font_small.render(sub, True, (230, 228, 222)), (22, 40))
+        if getattr(self, "_delivered", False):
+            stage, stage_col = "ХҮРГЭЛЭЭ!", GOLD
+        elif pass_idx == 4:
+            stage, stage_col = "2/2  Зорчигчтой: очих газар руу", GREEN
+        else:
+            stage, stage_col = "1/2  Зорчигч руу явж байна", BLUE
+        st = self._font_small.render(stage, True, (20, 20, 20))
+        badge = pygame.Rect(0, 0, st.get_width() + 22, 34)
+        badge.topright = (W - 12, 18)
+        pygame.draw.rect(win, stage_col, badge, border_radius=8)
+        win.blit(st, (badge.x + 11, badge.y + 7))
+
+        frame = pygame.transform.scale(cv, view)  # пиксел зургийг тод хэвээр нь томсгоно
+        fx = (W - view[0]) // 2
+        win.blit(frame, (fx, top_h))
+
+        # зорчигч суух, буулгах үед том мэдэгдэл
+        if getattr(self, "_event_left", 0) > 0:
+            msg, mcol = {"pickup": ("ЗОРЧИГЧ СУУЛАА!", GREEN), "dropoff": ("ХҮРГЭЛЭЭ!  +20", GOLD),
+                         "bad": ("БУРУУ ГАЗАР  -10", RED)}[self._event]
+            t = self._font_big.render(msg, True, (20, 20, 20))
+            box = pygame.Rect(0, 0, t.get_width() + 60, t.get_height() + 30)
+            box.midtop = (W // 2, top_h + 12)  # хотын дээд хэсэгт, таксиг халхлахгүй
+            shade = pygame.Surface(box.size, pygame.SRCALPHA)
+            shade.fill((*mcol, 235))
+            win.blit(shade, box.topleft)
+            pygame.draw.rect(win, (20, 20, 20), box, 4, border_radius=10)
+            win.blit(t, (box.x + 30, box.y + 15))
+            self._event_left -= 1
+
+        # доод тайлбар
+        y0 = top_h + view[1] + 12
+        items = [(ORANGE, "o", "Зорчигч хүлээж байна"), (RED, "#", "Очих газар"),
+                 (BLUE, "*", "Зорчигч руу явсан зам"), (GREEN, "*", "Зорчигчтой явсан зам")]
+        xx = 16
+        for col_, sym, txt in items:
+            pygame.draw.circle(win, col_, (xx + 8, y0 + 10), 8)
+            t = self._font_small.render(txt, True, (230, 228, 222))
+            win.blit(t, (xx + 22, y0 + 1))
+            xx += 22 + t.get_width() + 24
+
         if mode == "human":
             pygame.event.pump()
             pygame.display.update()
             self.clock.tick(self.metadata["render_fps"])
         else:
-            return np.transpose(np.array(pygame.surfarray.pixels3d(self.window)), axes=(1, 0, 2))
+            return np.transpose(np.array(pygame.surfarray.pixels3d(win)), axes=(1, 0, 2))
 
 
 def scaled_map(n, base=MAP6):

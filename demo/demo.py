@@ -96,6 +96,10 @@ def run(method, env, seed, max_steps, delay, city=6, rainy=False):
         s, r, term, trunc, _ = env.step(a)
         total += r
         slip = "   <- гулсав!" if rainy and a < 4 and s != intended else ""
+        u = env.unwrapped
+        if env.render_mode == "human" and u._event == "pickup" and u._event_left > 0:
+            for _ in range(u._event_left):  # зорчигч суух мөчид түр зогсоно
+                env.render()
         print(f"  алхам {t:3d}: {ACTIONS[a]:<10} шагнал {r:+d}   нийт {total:+d}{slip}")
         if env.render_mode == "ansi":
             print(env.render())
@@ -108,7 +112,8 @@ def run(method, env, seed, max_steps, delay, city=6, rainy=False):
     if env.render_mode == "human":
         show(env, method, f"{city}x{city} хот  ·  {t} алхам  ·  шагнал {total:+d}  ·  "
                           f"{'✓ хүргэлээ' if success else '✗ хүргэж чадсангүй'}")
-        env.render()
+        for _ in range(8):  # үр дүнг 2 секунд харуулна (хүргэвэл "ХҮРГЭЛЭЭ! +20")
+            env.render()
     return t, total, success
 
 
@@ -116,7 +121,6 @@ def compare(methods, env, seed, delay, limits=None, city=6, rainy=False):
     results = []
     for m in methods:
         results.append((m, *run(m, env, seed, (limits or {}).get(m, 200), delay, city, rainy)))
-        time.sleep(1.5 if env.render_mode == "human" else 0)
     print("\n" + "=" * 60)
     for m, t, total, ok in results:
         print(f"{NAMES[m]:<32} {t:4d} алхам  {total:+6d} шагнал  {'✓' if ok else '✗'}")
